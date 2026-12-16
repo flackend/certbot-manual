@@ -1,6 +1,21 @@
-# Let's Encrypt Certificate Issuer (Docker + SSH for GoDaddy/cPanel)
+```
+ ██████╗███████╗██████╗ ████████╗██████╗  ██████╗ ████████╗
+██╔════╝██╔════╝██╔══██╗╚══██╔══╝██╔══██╗██╔═══██╗╚══██╔══╝
+██║     █████╗  ██████╔╝   ██║   ██████╔╝██║   ██║   ██║   
+██║     ██╔══╝  ██╔══██╗   ██║   ██╔══██╗██║   ██║   ██║   
+╚██████╗███████╗██║  ██║   ██║   ██████╔╝╚██████╔╝   ██║   
+ ╚═════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═════╝  ╚═════╝    ╚═╝   
+     ██▄  ▄██ ▄████▄ ███  ██ ██  ██ ▄████▄ ██     
+     ██ ▀▀ ██ ██▄▄██ ██ ▀▄██ ██  ██ ██▄▄██ ██     
+     ██    ██ ██  ██ ██   ██ ▀████▀ ██  ██ ██████ 
+```
 
-Issue Let's Encrypt certificates from macOS using `certbot/certbot:latest` (with OpenSSH installed) in Docker, uploading HTTP-01 challenge files over SSH to your GoDaddy/cPanel hosting account, and outputting the generated PEM files for manual installation in cPanel.
+Uses certbot to generate a new SSL cert and uses SSH to upload challenge tokens to the web server hosting the site.
+
+## Quick Start
+
+- Setup certbot-config.json
+- Run `./start.js`
 
 ## Project Structure
 
