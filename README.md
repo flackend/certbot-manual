@@ -22,7 +22,7 @@ Uses certbot to generate a new SSL cert and uses SSH to upload challenge tokens 
 ```text
 .
 ├── Dockerfile                   # Builds local/certbot-ssh:latest with openssh-client
-├── issue-cert.js                # Main runner on macOS: confirms run, invokes Docker/Certbot, prints PEMs
+├── start.js                     # Main script: confirms run, invokes Docker/Certbot, prints PEMs
 ├── auth-hook.sh                 # Certbot --manual-auth-hook inside container: uploads challenge via SSH
 ├── certbot-config.example.json  # Template configuration file
 ├── certbot-config.json          # Your local configuration (do not commit secrets/paths if unwanted)
@@ -31,11 +31,11 @@ Uses certbot to generate a new SSL cert and uses SSH to upload challenge tokens 
 └── letsencrypt/                 # Persisted Certbot config, work, logs, and issued live/archive certs
 ```
 
-## Prerequisites (macOS)
+## Prerequisites
 
-- **Node.js** (v18+ or v20+)
-- **Docker Desktop** running on macOS
-- **SSH access** to your GoDaddy/cPanel account and write access to each domain's webroot directory
+- **Node.js**
+- **Docker**
+- **SSH access** to your web server account and write access to each domain's webroot directory
 
 ## Setup
 
@@ -53,15 +53,15 @@ Automated runs inside Docker use `BatchMode=yes`, so a dedicated key without a p
 
 ```bash
 mkdir -p ./keys
-ssh-keygen -t ed25519 -f ./keys/godaddy_ed25519 -N ""
-xattr -c ./keys/godaddy_ed25519
-chmod 600 ./keys/godaddy_ed25519
+ssh-keygen -t ed25519 -f ./keys/my_ed25519 -N ""
+xattr -c ./keys/my_ed25519
+chmod 600 ./keys/my_ed25519
 ```
 
-Add the contents of `./keys/godaddy_ed25519.pub` to `~/.ssh/authorized_keys` on your GoDaddy account, then verify connectivity from macOS:
+Add the contents of `./keys/my_ed25519.pub` to `~/.ssh/authorized_keys` on your web server account, then verify connectivity from host OS:
 
 ```bash
-ssh -i ./keys/godaddy_ed25519 -p 22 your_cpanel_username@your-godaddy-host
+ssh -i ./keys/my_ed25519 -p 22 your_cpanel_username@your-web-server
 ```
 
 ### 3. Configure `certbot-config.json`
@@ -70,22 +70,22 @@ Copy `certbot-config.example.json` to `certbot-config.json` and update it with y
 
 ```json
 {
-  "email": "you@example.com",
-  "staging": true,
+  "email": "your@email.com",
+  "staging": false,
   "domains": [
     "example.com",
     "www.example.com"
   ],
   "ssh": {
-    "host": "your-godaddy-ssh-host-or-ip",
+    "host": "example.com",
     "port": 22,
-    "user": "your_cpanel_username",
-    "identityFile": "./keys/godaddy_ed25519",
+    "user": "example",
+    "identityFile": "./keys/example",
     "knownHostsFile": "./.ssh_known_hosts",
     "strictHostKeyChecking": "accept-new",
     "webroots": {
-      "example.com": "/home/your_cpanel_username/public_html",
-      "www.example.com": "/home/your_cpanel_username/public_html"
+      "example.info": "/home/example/public_html",
+      "www.example.info": "/home/example/public_html"
     }
   }
 }
@@ -116,11 +116,11 @@ Set `"staging": false` in `certbot-config.json` and run:
 
 > **Tip:** If you previously issued a staging certificate in `./letsencrypt/config` and Certbot reports *"Certificate not yet due for renewal; no action taken"*, pass `--force-renewal` when `"staging"` is `false` so Certbot replaces the staging certificate with a production one.
 
-### Step 3: Install in GoDaddy / cPanel
+### Step 3: Install in cPanel
 
 After issuance completes, `./issue-cert.js` prints the paths and PEM contents from `./letsencrypt/config/live/<domain>/`:
 
-1. Log in to **cPanel** on GoDaddy and open **SSL/TLS** -> **Manage SSL Sites**.
+1. Log in to **cPanel** and open **SSL/TLS** -> **Manage SSL Sites**.
 2. Select your target domain.
 3. Paste:
    - **`cert.pem`** into **Certificate (CRT)**
