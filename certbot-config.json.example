@@ -1,0 +1,20 @@
+{
+  "email": "your@email.com",
+  "staging": false,
+  "domains": [
+    "example.com",
+    "www.example.com"
+  ],
+  "ssh": {
+    "host": "example.com",
+    "port": 22,
+    "user": "example",
+    "identityFile": "./keys/example",
+    "knownHostsFile": "./.ssh_known_hosts",
+    "strictHostKeyChecking": "accept-new",
+    "webroots": {
+      "example.info": "/home/example/public_html",
+      "www.example.info": "/home/example/public_html"
+    }
+  }
+}
